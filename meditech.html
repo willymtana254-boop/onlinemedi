@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediTECH AI — Health Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c0a;
+    --surface: #0f1410;
+    --surface2: #141a15;
+    --border: #1c2a1e;
+    --accent: #5eff8e;
+    --accent-dim: #5eff8e14;
+    --accent-glow: #5eff8e22;
+    --text: #deeee3;
+    --muted: #6a8872;
+    --dim: #3a5040;
+    --red: #ff6b6b;
+    --amber: #ffc56b;
+    --blue: #6bc8ff;
+    --r: 14px;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 70% 55% at 15% 8%, #0d3a1e33 0%, transparent 55%), radial-gradient(ellipse 50% 40% at 85% 85%, #082a1533 0%, transparent 55%), radial-gradient(ellipse 30% 30% at 50% 50%, #0a1f1211 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 44px 44px; opacity: 0.18; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 44px 22px 90px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 56px; }
+  .logo { display: flex; align-items: center; gap: 11px; }
+  .logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #1fa84a); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 0 24px #5eff8e28; }
+  .logo-name { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 400; letter-spacing: 0.03em; }
+  .logo-name b { color: var(--accent); font-weight: 600; }
+  .status-pill { display: flex; align-items: center; gap: 7px; padding: 6px 14px; background: var(--accent-dim); border: 1px solid #5eff8e28; border-radius: 30px; font-size: 11px; color: var(--accent); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
+  .hero { margin-bottom: 44px; }
+  .hero h1 { font-family: 'Fraunces', serif; font-size: clamp(36px, 6.5vw, 58px); font-weight: 300; line-height: 1.1; margin-bottom: 16px; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p { font-size: 14px; color: var(--muted); max-width: 420px; line-height: 1.75; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 20px; }
+  .card-hd { padding: 18px 22px 0; font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card-hd::before { content:''; width:3px; height:12px; background:var(--accent); border-radius:2px; flex-shrink:0; }
+  .tabs { display: flex; gap: 7px; padding: 14px 22px 0; }
+  .tab { display: flex; align-items: center; gap: 6px; padding: 7px 15px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all .15s; letter-spacing: 0.02em; }
+  .tab:hover { border-color: var(--accent); color: var(--text); }
+  .tab.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .panel { display: none; padding: 16px 22px; }
+  .panel.on { display: block; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 14px; line-height: 1.65; outline: none; transition: border-color .2s; }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--dim); font-size: 13px; }
+  .voice-center { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 0; }
+  .mic { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 24px; cursor: pointer; transition: all .22s; display: flex; align-items: center; justify-content: center; }
+  .mic:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 22px var(--accent-glow); }
+  .mic.rec { border-color: var(--red); color: var(--red); animation: ring 1.3s infinite; }
+  @keyframes ring { 0%{box-shadow:0 0 0 0 #ff6b6b44} 70%{box-shadow:0 0 0 14px transparent} 100%{box-shadow:0 0 0 0 transparent} }
+  .voice-hint { font-size: 12px; color: var(--muted); text-align: center; }
+  .voice-tx { display: none; width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 14px; color: var(--text); line-height: 1.6; min-height: 52px; }
+  .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 34px 20px; text-align: center; cursor: pointer; transition: all .2s; position: relative; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-glow); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop-ico { font-size: 32px; margin-bottom: 8px; }
+  .drop-txt { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .drop-txt strong { color: var(--text); }
+  .preview { display:none; margin-top:12px; border-radius:10px; overflow:hidden; border:1px solid var(--border); position:relative; }
+  .preview img { width:100%; max-height:200px; object-fit:cover; display:block; }
+  .rm-img { position:absolute; top:8px; right:8px; background:#000a; border:none; border-radius:50%; width:24px; height:24px; color:#fff; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .img-ctx { margin-top: 10px; }
+  .qtags { padding: 0 22px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .qtag-lbl { font-size: 10px; color: var(--dim); width:100%; letter-spacing:.08em; text-transform:uppercase; }
+  .qtag { padding: 4px 11px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'Syne', sans-serif; transition: all .13s; }
+  .qtag:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .area-row { padding: 0 22px 16px; }
+  .area-row label { font-size: 10px; color: var(--dim); text-transform:uppercase; letter-spacing:.08em; display:block; margin-bottom:7px; }
+  select { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 13px; outline: none; cursor: pointer; width: 100%; max-width: 270px; transition: border-color .2s; }
+  select:focus { border-color: var(--accent); }
+  .go-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: calc(100% - 44px); margin: 0 22px 20px; padding: 13px; background: linear-gradient(135deg, #3de876, #18923f); border: none; border-radius: 10px; color: #fff; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; box-shadow: 0 4px 20px #3de87628; letter-spacing: 0.04em; }
+  .go-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px #3de87640; }
+  .go-btn:active { transform: none; }
+  .go-btn:disabled { background: var(--surface2); color: var(--dim); box-shadow: none; cursor: not-allowed; transform: none; }
+  .loading { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 40px; text-align: center; margin-bottom: 20px; }
+  .loading.on { display: block; }
+  .spin { width: 36px; height: 36px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: rot .7s linear infinite; margin: 0 auto 14px; }
+  @keyframes rot { to{ transform:rotate(360deg) } }
+  .load-txt { font-size: 13px; color: var(--muted); }
+  .err { display: none; background: #ff6b6b0e; border: 1px solid #ff6b6b28; border-radius: var(--r); padding: 15px 20px; font-size: 13px; color: var(--red); margin-bottom: 20px; gap: 10px; align-items: flex-start; }
+  .err.on { display: flex; }
+  .results { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 20px; animation: up .35s ease; }
+  .results.on { display: block; }
+  @keyframes up { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .res-hd { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .res-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 400; }
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+  .b-low { background:#5eff8e18; color:#5eff8e; border:1px solid #5eff8e33; }
+  .b-med { background:#ffc56b18; color:#ffc56b; border:1px solid #ffc56b33; }
+  .b-high { background:#ff6b6b18; color:#ff6b6b; border:1px solid #ff6b6b33; }
+  .res-body { padding: 22px; }
+  .sec { font-size: 10px; text-transform: uppercase; letter-spacing: .11em; color: var(--dim); font-weight: 600; margin-bottom: 13px; display: flex; align-items: center; gap: 8px; }
+  .sec::after { content:''; flex:1; height:1px; background: var(--border); }
+  .conds { display: flex; flex-direction: column; gap: 9px; margin-bottom: 26px; }
+  .cond { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; transition: border-color .18s; }
+  .cond:hover { border-color: #2a4030; }
+  .cond-n { width: 26px; height: 26px; border-radius: 7px; background: var(--accent-dim); color: var(--accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cond-info { flex: 1; }
+  .cond-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .cond-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .cond-like { font-size: 10px; padding: 3px 9px; border-radius: 10px; font-weight: 600; flex-shrink: 0; align-self: flex-start; text-transform: uppercase; letter-spacing: .05em; }
+  .lh { background:#ff6b6b18; color:#ff6b6b; }
+  .lm { background:#ffc56b18; color:#ffc56b; }
+  .ll { background:#6bc8ff18; color:#6bc8ff; }
+  .acts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+  .act { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 10px; font-size: 13px; line-height: 1.55; }
+  .a-urgent { background:#ff6b6b0d; border:1px solid #ff6b6b28; }
+  .a-soon { background:#ffc56b0d; border:1px solid #ffc56b28; }
+  .a-self { background:#5eff8e0d; border:1px solid #5eff8e28; }
+  .act-ico { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .disc { padding: 12px 14px; background: #ffc56b08; border: 1px solid #ffc56b1a; border-radius: 8px; font-size: 12px; color: var(--dim); line-height: 1.65; display: flex; gap: 8px; }
+  .new-btn { display: flex; align-items: center; gap: 7px; margin: 16px 22px 20px; padding: 8px 15px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 13px; cursor: pointer; transition: all .18s; }
+  .new-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .map-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 20px; }
+  .map-hd { padding: 18px 22px 14px; display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .map-ttl { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 400; margin-bottom: 3px; }
+  .map-sub { font-size: 12px; color: var(--muted); }
+  .loc-btn { display: flex; align-items: center; gap: 6px; padding: 8px 15px; background: linear-gradient(135deg, #3de876, #18923f); border: none; border-radius: 8px; color: #fff; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; white-space: nowrap; box-shadow: 0 3px 14px #3de87620; }
+  .loc-btn:hover { transform: translateY(-1px); }
+  .loc-btn:disabled { background: var(--surface2); color: var(--dim); box-shadow: none; cursor: not-allowed; transform: none; }
+  .map-frame { position: relative; width: 100%; height: 370px; background: var(--surface2); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+  .map-frame iframe { width:100%; height:100%; border:none; display:block; }
+  .map-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--dim); font-size: 13px; text-align: center; padding: 20px; position: absolute; inset: 0; }
+  .map-ph-ico { font-size: 40px; opacity: .3; }
+  .map-spin { width: 30px; height: 30px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: rot .7s linear infinite; display: none; }
+  .map-ft { padding: 12px 22px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .map-lnk { display: flex; align-items: center; gap: 5px; padding: 7px 13px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 12px; cursor: pointer; text-decoration: none; transition: all .15s; }
+  .map-lnk:hover { border-color: var(--accent); color: var(--accent); }
+  .map-lnk.primary { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .map-coord { font-size: 11px; color: var(--dim); margin-left: auto; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">🩺</div>
+      <div class="logo-name">Medi<b>TECH</b> AI</div>
+    </div>
+    <div class="status-pill">
+      <div class="pulse"></div>
+      Gemini 3 Flash
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Describe your symptoms,<br><em>get instant insight</em></h1>
+    <p>Voice, image, or text — MediTECH AI analyses your symptoms using Google Gemini and guides you on next steps.</p>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card" id="inputCard">
+    <div class="card-hd">Describe your symptoms</div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('text',this)">✏️ Text</button>
+      <button class="tab" onclick="switchTab('voice',this)">🎙️ Voice</button>
+      <button class="tab" onclick="switchTab('image',this)">📷 Image</button>
+    </div>
+
+    <!-- Text -->
+    <div class="panel on" id="panel-text">
+      <textarea id="textInput" placeholder="e.g. I have a throbbing headache behind my eyes, slight fever, and nausea. It started this morning…" rows="5"></textarea>
+    </div>
+
+    <!-- Voice -->
+    <div class="panel" id="panel-voice">
+      <div class="voice-center">
+        <button class="mic" id="micBtn" onclick="toggleRec()">🎙️</button>
+        <div class="voice-hint" id="voiceHint">Click the microphone to start speaking</div>
+        <div class="voice-tx" id="voiceTx"></div>
+      </div>
+    </div>
+
+    <!-- Image -->
+    <div class="panel" id="panel-image">
+      <div class="drop" id="dropZone">
+        <input type="file" id="imgFile" accept="image/*" onchange="handleImg(event)">
+        <div class="drop-ico">🖼️</div>
+        <div class="drop-txt"><strong>Click or drag image here</strong><br>Upload a photo of visible symptoms (rash, swelling, etc.)</div>
+      </div>
+      <div class="preview" id="prevWrap">
+        <img id="prevImg" src="" alt="preview">
+        <button class="rm-img" onclick="rmImg()">✕</button>
+      </div>
+      <div class="img-ctx">
+        <textarea id="imgCtx" placeholder="Optional: describe the image or add more context…" rows="2" style="margin-top:10px;min-height:64px;"></textarea>
+      </div>
+    </div>
+
+    <!-- Quick tags -->
+    <div class="qtags">
+      <div class="qtag-lbl">Quick add</div>
+      <button class="qtag" onclick="addTag('Headache')">Headache</button>
+      <button class="qtag" onclick="addTag('Fever')">Fever</button>
+      <button class="qtag" onclick="addTag('Fatigue')">Fatigue</button>
+      <button class="qtag" onclick="addTag('Nausea')">Nausea</button>
+      <button class="qtag" onclick="addTag('Cough')">Cough</button>
+      <button class="qtag" onclick="addTag('Chest pain')">Chest pain</button>
+      <button class="qtag" onclick="addTag('Shortness of breath')">Shortness of breath</button>
+      <button class="qtag" onclick="addTag('Dizziness')">Dizziness</button>
+      <button class="qtag" onclick="addTag('Rash')">Rash</button>
+      <button class="qtag" onclick="addTag('Joint pain')">Joint pain</button>
+    </div>
+
+    <!-- Body area -->
+    <div class="area-row">
+      <label>Primary affected area (optional)</label>
+      <select id="bodyArea">
+        <option value="">— Select body area —</option>
+        <option>Head &amp; Neck</option>
+        <option>Chest &amp; Heart</option>
+        <option>Abdomen &amp; Digestive</option>
+        <option>Back &amp; Spine</option>
+        <option>Arms &amp; Hands</option>
+        <option>Legs &amp; Feet</option>
+        <option>Skin</option>
+        <option>Eyes</option>
+        <option>Ears, Nose &amp; Throat</option>
+        <option>Urinary &amp; Reproductive</option>
+        <option>General / Whole Body</option>
+      </select>
+    </div>
+
+    <button class="go-btn" id="goBtn" onclick="analyse()">
+      🔬 Analyse Symptoms with Gemini 3
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spin"></div>
+    <div class="load-txt">Gemini 3 Flash is analysing your symptoms…</div>
+  </div>
+
+  <!-- Error -->
+  <div class="err" id="errBox">
+    <span>⚠️</span><span id="errMsg"></span>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="resultsBox">
+    <div class="res-hd">
+      <div class="res-title">Analysis Report</div>
+      <div class="badge" id="sevBadge"></div>
+    </div>
+    <div class="res-body">
+      <div class="sec">Possible Conditions</div>
+      <div class="conds" id="condsList"></div>
+      <div class="sec">Recommended Actions</div>
+      <div class="acts" id="actsList"></div>
+      <div class="disc">
+        <span>⚠️</span>
+        <span>This is <strong>informational only</strong> and is not a medical diagnosis. Always consult a qualified healthcare professional for advice, diagnosis, or treatment.</span>
+      </div>
+    </div>
+    <button class="new-btn" onclick="reset()">↺ New analysis</button>
+  </div>
+
+  <!-- Map -->
+  <div class="map-card">
+    <div class="map-hd">
+      <div>
+        <div class="map-ttl">📍 Find Nearest Health Centre</div>
+        <div class="map-sub">Locate hospitals, clinics &amp; pharmacies near you</div>
+      </div>
+      <button class="loc-btn" id="locBtn" onclick="findNearest()">🗺️ Use My Location</button>
+    </div>
+    <div class="map-frame" id="mapFrame">
+      <div class="map-ph" id="mapPh">
+        <div class="map-spin" id="mapSpin"></div>
+        <div class="map-ph-ico" id="mapIco">🏥</div>
+        <div id="mapPhTxt">Click <strong>"Use My Location"</strong> to find health centres near you</div>
+      </div>
+      <iframe id="mapIframe" style="display:none"></iframe>
+    </div>
+    <div class="map-ft">
+      <a class="map-lnk primary" id="dirBtn" href="#" target="_blank" style="display:none">🧭 Get Directions</a>
+      <a class="map-lnk" id="hospBtn" href="#" target="_blank" style="display:none">🏥 Hospitals</a>
+      <a class="map-lnk" id="pharmBtn" href="#" target="_blank" style="display:none">💊 Pharmacies</a>
+      <a class="map-lnk" id="clinBtn" href="#" target="_blank" style="display:none">🩺 Clinics</a>
+      <span class="map-coord" id="coordLbl"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let curTab = 'text', isRec = false, recog = null;
+  let imgB64 = null, imgMime = null;
+
+  // ── Tabs ──
+  function switchTab(t, btn) {
+    curTab = t;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('panel-' + t).classList.add('on');
+  }
+
+  function addTag(tag) {
+    const el = document.getElementById('textInput');
+    el.value = el.value.trim() ? el.value.trim() + ', ' + tag : tag;
+    switchTab('text', document.querySelectorAll('.tab')[0]);
+    el.focus();
+  }
+
+  // ── Voice ──
+  function toggleRec() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { document.getElementById('voiceHint').textContent = '❌ Not supported. Try Chrome.'; return; }
+    isRec ? stopRec() : startRec(SR);
+  }
+  function startRec(SR) {
+    recog = new SR();
+    recog.continuous = true; recog.interimResults = true; recog.lang = 'en-US';
+    recog.onstart = () => {
+      isRec = true;
+      document.getElementById('micBtn').className = 'mic rec';
+      document.getElementById('micBtn').textContent = '⏹️';
+      document.getElementById('voiceHint').textContent = '🔴 Recording… speak now';
+    };
+    recog.onresult = e => {
+      let t = '';
+      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      const el = document.getElementById('voiceTx');
+      el.textContent = t; el.style.display = 'block';
+    };
+    recog.onend = () => {
+      isRec = false;
+      document.getElementById('micBtn').className = 'mic';
+      document.getElementById('micBtn').textContent = '🎙️';
+      document.getElementById('voiceHint').textContent = '✅ Done. Click Analyse to continue.';
+    };
+    recog.onerror = e => { document.getElementById('voiceHint').textContent = '❌ ' + e.error; stopRec(); };
+    recog.start();
+  }
+  function stopRec() { if (recog) recog.stop(); isRec = false; }
+
+  // ── Image ──
+  function handleImg(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      imgB64 = ev.target.result.split(',')[1];
+      imgMime = f.type;
+      document.getElementById('prevImg').src = ev.target.result;
+      document.getElementById('prevWrap').style.display = 'block';
+    };
+    r.readAsDataURL(f);
+  }
+  function rmImg() {
+    imgB64 = imgMime = null;
+    document.getElementById('prevWrap').style.display = 'none';
+    document.getElementById('imgFile').value = '';
+  }
+  const dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('over');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) handleImg({ target: { files: [f] } });
+  });
+
+  // ── Analyse (Gemini API) ──
+  async function analyse() {
+    const key = 'AIzaSyAiQayiadOXqNmsP17jfMPfi24cfGVg4xI';
+
+    let symptoms = '';
+    if (curTab === 'text') symptoms = document.getElementById('textInput').value.trim();
+    else if (curTab === 'voice') symptoms = document.getElementById('voiceTx').textContent.trim();
+    else symptoms = document.getElementById('imgCtx').value.trim();
+
+    if (!symptoms && !imgB64) { showErr('Please describe your symptoms or upload an image.'); return; }
+
+    document.getElementById('errBox').classList.remove('on');
+    document.getElementById('resultsBox').classList.remove('on');
+    document.getElementById('loading').classList.add('on');
+    document.getElementById('goBtn').disabled = true;
+
+    const area = document.getElementById('bodyArea').value;
+    const prompt = `You are a medical AI assistant embedded in a symptom checker app.
+
+FIRST, decide if the user input below describes real human health symptoms, physical complaints, pain, illness, or medical conditions. Be generous — even vague inputs like "I feel tired", "headache", or "my back hurts" count as valid symptoms.
+
+If the input is NOT medical symptoms (e.g. random letters, gibberish, greetings, unrelated sentences, test text), respond with ONLY this exact JSON and nothing else:
+{"not_symptoms":true}
+
+If it IS valid symptoms, respond ONLY with this JSON (no markdown, no code fences, no extra text):
+{"severity":"low","conditions":[{"name":"","likelihood":"high","description":""}],"actions":[{"type":"self","text":""}]}
+
+severity must be exactly one of: "low", "medium", "high"
+likelihood must be exactly one of: "high", "medium", "low"
+type must be exactly one of: "urgent", "soon", "self"
+- 2-3 conditions max. Descriptions: plain text, no quotes inside, max 10 words.
+- 3-4 actions max. Always include a self-care action and a see-a-doctor action.
+- Use double quotes only. No trailing commas. Output must be valid JSON.
+
+User input: ${symptoms || '(see attached image)'}${area ? ' | Body area: ' + area : ''}`;
+
+    try {
+      const parts = [];
+      if (imgB64) parts.push({ inline_data: { mime_type: imgMime, data: imgB64 } });
+      parts.push({ text: prompt });
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${key}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 2048
+            }
+          })
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'API error ' + res.status);
+
+      // Collect all text parts (Gemini 3 may split response across multiple parts)
+      const allParts = data.candidates?.[0]?.content?.parts || [];
+      let raw = allParts.map(p => p.text || '').join('').replace(/```json|```/g, '').trim();
+      if (!raw) throw new Error('Empty response from Gemini. Please try again.');
+
+      // Robustly extract the JSON object even if there is surrounding text
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Could not parse response. Please try again.');
+
+      // Fix common JSON issues: remove trailing commas before } or ]
+      let jsonStr = jsonMatch[0]
+        .replace(/,\s*}/g, '}')
+        .replace(/,\s*]/g, ']')
+        .replace(/[\u0000-\u001F\u007F]/g, ' '); // strip control chars
+
+      let result;
+      try {
+        result = JSON.parse(jsonStr);
+        // Check if Gemini flagged the input as non-medical
+        if (result.not_symptoms) {
+          showErr('⚕️ Please insert symptoms — describe what you are feeling physically (e.g. "headache and fever", "chest pain", "sore throat").');
+          return;
+        }
+      } catch (parseErr) {
+        // Last resort: try to extract just the fields we need with regex
+        const severity = (jsonStr.match(/"severity"\s*:\s*"(\w+)"/) || [])[1] || 'medium';
+        const conditions = [];
+        const condRe = /"name"\s*:\s*"([^"]+)"[^}]*?"likelihood"\s*:\s*"([^"]+)"[^}]*?"description"\s*:\s*"([^"]+)"/g;
+        let m;
+        while ((m = condRe.exec(jsonStr)) !== null) conditions.push({ name: m[1], likelihood: m[2], description: m[3] });
+        const actions = [];
+        const actRe = /"type"\s*:\s*"([^"]+)"[^}]*?"text"\s*:\s*"([^"]+)"/g;
+        while ((m = actRe.exec(jsonStr)) !== null) actions.push({ type: m[1], text: m[2] });
+        if (!conditions.length) throw new Error('Could not parse response. Please try again.');
+        result = { severity, conditions, actions };
+      }
+      renderResults(result);
+    } catch(e) {
+      showErr('Error: ' + e.message);
+    } finally {
+      document.getElementById('loading').classList.remove('on');
+      document.getElementById('goBtn').disabled = false;
+    }
+  }
+
+  function renderResults(d) {
+    const sevMap = {
+      low:  ['Low Severity', 'b-low'],
+      medium: ['Moderate', 'b-med'],
+      high: ['⚠️ High Severity', 'b-high']
+    };
+    const [label, cls] = sevMap[d.severity] || sevMap.medium;
+    const badge = document.getElementById('sevBadge');
+    badge.textContent = label; badge.className = 'badge ' + cls;
+
+    const cl = document.getElementById('condsList');
+    cl.innerHTML = (d.conditions || []).map((c, i) => {
+      const lc = { high:'lh', medium:'lm', low:'ll' }[c.likelihood] || 'lm';
+      return `<div class="cond">
+        <div class="cond-n">${i+1}</div>
+        <div class="cond-info">
+          <div class="cond-name">${esc(c.name)}</div>
+          <div class="cond-desc">${esc(c.description)}</div>
+        </div>
+        <div class="cond-like ${lc}">${c.likelihood}</div>
+      </div>`;
+    }).join('');
+
+    const al = document.getElementById('actsList');
+    const icons = { urgent:'🚨', soon:'📅', self:'🏠' };
+    const acls = { urgent:'a-urgent', soon:'a-soon', self:'a-self' };
+    al.innerHTML = (d.actions || []).map(a =>
+      `<div class="act ${acls[a.type]||'a-self'}">
+        <span class="act-ico">${icons[a.type]||'•'}</span>
+        <span>${esc(a.text)}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('resultsBox').classList.add('on');
+    document.getElementById('resultsBox').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function showErr(msg) {
+    document.getElementById('loading').classList.remove('on');
+    document.getElementById('goBtn').disabled = false;
+    document.getElementById('errMsg').textContent = msg;
+    document.getElementById('errBox').classList.add('on');
+  }
+
+  function reset() {
+    document.getElementById('textInput').value = '';
+    const vt = document.getElementById('voiceTx');
+    vt.textContent = ''; vt.style.display = 'none';
+    document.getElementById('voiceHint').textContent = 'Click the microphone to start speaking';
+    document.getElementById('bodyArea').value = '';
+    document.getElementById('imgCtx').value = '';
+    rmImg();
+    document.getElementById('resultsBox').classList.remove('on');
+    document.getElementById('errBox').classList.remove('on');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Map ──
+  function findNearest() {
+    const btn = document.getElementById('locBtn');
+    const spin = document.getElementById('mapSpin');
+    const ico = document.getElementById('mapIco');
+    const txt = document.getElementById('mapPhTxt');
+
+    if (!navigator.geolocation) {
+      txt.textContent = '❌ Geolocation not supported by your browser.';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳ Locating…';
+    spin.style.display = 'block';
+    ico.style.display = 'none';
+    txt.textContent = 'Getting your location…';
+
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        const iframe = document.getElementById('mapIframe');
+        const ph = document.getElementById('mapPh');
+        iframe.src = `https://maps.google.com/maps?q=hospital+clinic+health+center&ll=${lat},${lng}&z=14&output=embed&hl=en`;
+        iframe.style.display = 'block';
+        ph.style.display = 'none';
+        document.getElementById('coordLbl').textContent = `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        const base = `${lat},${lng}`;
+        document.getElementById('dirBtn').href = `https://www.google.com/maps/dir/${base}/hospital+near+me`;
+        document.getElementById('hospBtn').href = `https://www.google.com/maps/search/hospital+near+${base}`;
+        document.getElementById('pharmBtn').href = `https://www.google.com/maps/search/pharmacy+near+${base}`;
+        document.getElementById('clinBtn').href = `https://www.google.com/maps/search/clinic+near+${base}`;
+        ['dirBtn','hospBtn','pharmBtn','clinBtn'].forEach(id => document.getElementById(id).style.display = 'flex');
+        btn.disabled = false;
+        btn.textContent = '🔄 Refresh';
+      },
+      () => {
+        spin.style.display = 'none';
+        ico.style.display = 'block'; ico.textContent = '❌';
+        txt.innerHTML = 'Location access denied.<br><small>Allow location access and try again.</small>';
+        btn.disabled = false;
+        btn.textContent = '🗺️ Use My Location';
+      }
+    );
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
